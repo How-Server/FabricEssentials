@@ -18,7 +18,7 @@ public abstract class ServerGamePacketListenerImplMixin {
     public ServerPlayer player;
 
     @ModifyArg(
-        method = "method_33799",
+        method = "lambda$signBook$0",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/server/network/Filterable;map(Ljava/util/function/Function;)Lnet/minecraft/server/network/Filterable;"
@@ -26,7 +26,7 @@ public abstract class ServerGamePacketListenerImplMixin {
         index = 0
     )
     public Function<String, Component> bookPageFormatting(Function<String, Component> original) {
-        return input -> StyledInputUtil.parse(input, player.createCommandSourceStack(), "style.book.");
+        return input -> StyledInputUtil.parse(input, player.createCommandSourceStack(), "style/book/");
     }
 
 }

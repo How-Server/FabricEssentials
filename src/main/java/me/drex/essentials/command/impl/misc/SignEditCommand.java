@@ -17,13 +17,13 @@ import net.minecraft.world.phys.HitResult;
 
 import java.util.HashMap;
 
-import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
-import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
-import static com.mojang.brigadier.arguments.StringArgumentType.getString;
-import static com.mojang.brigadier.arguments.StringArgumentType.greedyString;
-import static me.drex.message.api.LocalizedMessage.localized;
+import static net.minecraft.commands.arguments.StringArgument.getString;
+import static net.minecraft.commands.arguments.StringArgument.greedyString;
+import static me.drex.essentials.util.LocalizedMessage.localized;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
+import static net.minecraft.commands.arguments.IntegerArgument.getInteger;
+import static net.minecraft.commands.arguments.IntegerArgument.integer;
 
 public class SignEditCommand extends Command {
 
@@ -49,37 +49,40 @@ public class SignEditCommand extends Command {
         ServerPlayer player = src.getPlayerOrException();
         HitResult hitResult = player.pick(4.5f, 1, true);
         if (hitResult instanceof BlockHitResult blockHitResult) {
-            if (CommonProtection.canBreakBlock(src.getLevel(), blockHitResult.getBlockPos(), player.getGameProfile(), player) &&
-                CommonProtection.canPlaceBlock(src.getLevel(), blockHitResult.getBlockPos(), player.getGameProfile(), player)) {
+            if (CommonProtection.canBreakBlock(src.getLevel(), blockHitResult.getBlockPos(), player.nameAndId(), player) &&
+                CommonProtection.canPlaceBlock(src.getLevel(), blockHitResult.getBlockPos(), player.nameAndId(), player)) {
                 BlockEntity blockEntity = src.getLevel().getBlockEntity(blockHitResult.getBlockPos());
                 if (blockEntity instanceof SignBlockEntity signBlockEntity) {
                     Component component;
-                    Component parsed = StyledInputUtil.parse(text, src, "style.sign.");
+                    Component parsed = StyledInputUtil.parse(text, src, "style/sign/");
                     if (parsed.getString().equals(text)) {
                         component = Component.literal(text);
                     } else {
                         component = parsed;
                     }
                     if (component.getString().length() > 45) {
-                        src.sendFailure(localized("fabric-essentials.commands.signedit.length"));
+                        src.sendFailure(localized("fabric-essentials.commands.signedit.length", src));
                         return FAILURE;
                     }
                     src.sendSuccess(() -> localized("fabric-essentials.commands.signedit", new HashMap<>() {{
                         put("sign_line", Component.literal(String.valueOf(line)));
                         put("sign_text", component);
-                    }}), false);
-                    signBlockEntity.updateText(signText -> signText.setMessage(line - 1, component), signBlockEntity.isFacingFrontText(player));
+                    }}, src), false);
+                    signBlockEntity.updateText(
+                        signText -> signText.asMutable().setLine(line - 1, component).asImmutable(),
+                        signBlockEntity.getSlotPlayerIsFacing(player)
+                    );
                     signBlockEntity.setChanged();
                     src.getLevel().sendBlockUpdated(signBlockEntity.getBlockPos(), signBlockEntity.getBlockState(), signBlockEntity.getBlockState(), 3);
                     return SUCCESS;
                 }
             } else {
-                src.sendFailure(localized("fabric-essentials.commands.signedit.cant_modify"));
+                src.sendFailure(localized("fabric-essentials.commands.signedit.cant_modify", src));
                 return FAILURE;
             }
 
         }
-        src.sendFailure(localized("fabric-essentials.commands.signedit.missing"));
+        src.sendFailure(localized("fabric-essentials.commands.signedit.missing", src));
         return FAILURE;
     }
 

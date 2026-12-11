@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(AnvilMenu.class)
 public abstract class AnvilMenuMixin extends ItemCombinerMenu {
 
-    public AnvilMenuMixin(@Nullable MenuType<?> menuType, int i, Inventory inventory, ContainerLevelAccess containerLevelAccess/*? if >= 1.21.2 {*/, ItemCombinerMenuSlotDefinition itemCombinerMenuSlotDefinition/*?}*/) {
-        super(menuType, i, inventory, containerLevelAccess/*? if >= 1.21.2 {*/, itemCombinerMenuSlotDefinition/*?}*/);
+    public AnvilMenuMixin(@Nullable MenuType<?> menuType, int i, Inventory inventory, ContainerLevelAccess containerLevelAccess, ItemCombinerMenuSlotDefinition itemCombinerMenuSlotDefinition) {
+        super(menuType, i, inventory, containerLevelAccess, itemCombinerMenuSlotDefinition);
     }
 
     @WrapOperation(
@@ -27,7 +27,7 @@ public abstract class AnvilMenuMixin extends ItemCombinerMenu {
     )
     public MutableComponent itemNameFormatting(String input, Operation<MutableComponent> original) {
         if (this.player instanceof ServerPlayer serverPlayer) {
-            MutableComponent formatted = (MutableComponent) StyledInputUtil.parse(input, serverPlayer.createCommandSourceStack(), "style.anvil.");
+            MutableComponent formatted = (MutableComponent) StyledInputUtil.parse(input, serverPlayer.createCommandSourceStack(), "style/anvil/");
             // This check is required to stay compatible with datapacks, which rely on vanilla text formatting
             if (!formatted.getString().equals(input)) {
                 return formatted;

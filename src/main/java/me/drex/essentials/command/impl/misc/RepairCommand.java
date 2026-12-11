@@ -1,7 +1,6 @@
 package me.drex.essentials.command.impl.misc;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import eu.pb4.placeholders.api.PlaceholderContext;
 import me.drex.essentials.command.Command;
 import me.drex.essentials.command.CommandProperties;
 import net.minecraft.commands.CommandBuildContext;
@@ -10,10 +9,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
-import static me.drex.message.api.LocalizedMessage.localized;
-import static net.minecraft.commands.Commands.argument;
-import static net.minecraft.commands.arguments.EntityArgument.getPlayer;
-import static net.minecraft.commands.arguments.EntityArgument.player;
+import static me.drex.essentials.util.LocalizedMessage.localized;
 
 public class RepairCommand extends Command {
 
@@ -29,17 +25,12 @@ public class RepairCommand extends Command {
                     .executes(ctx -> {
                         CommandSourceStack src = ctx.getSource();
                         ServerPlayer player = src.getPlayerOrException();
-                        //? if >= 1.21.5 {
                         for (ItemStack itemStack : player.getInventory()) {
-                        //?} else {
-                        /*for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                            ItemStack itemStack = player.getInventory().getItem(i);
-                            *///?}
                             if (itemStack.isDamaged()) {
                                 itemStack.setDamageValue(0);
                             }
                         }
-                        src.sendSuccess(() -> localized("fabric-essentials.commands.repair.all"), false);
+                        src.sendSuccess(() -> localized("fabric-essentials.commands.repair.all", src), false);
                         return SUCCESS;
                     })
             )
@@ -48,11 +39,11 @@ public class RepairCommand extends Command {
                 ServerPlayer player = src.getPlayerOrException();
                 ItemStack itemStack = player.getMainHandItem();
                 if (itemStack.isEmpty() || !itemStack.isDamaged()) {
-                    src.sendFailure(localized("fabric-essentials.commands.repair.missing"));
+                    src.sendFailure(localized("fabric-essentials.commands.repair.missing", src));
                     return FAILURE;
                 }
                 itemStack.setDamageValue(0);
-                src.sendSuccess(() -> localized("fabric-essentials.commands.repair"), false);
+                src.sendSuccess(() -> localized("fabric-essentials.commands.repair", src), false);
                 return SUCCESS;
             });
     }

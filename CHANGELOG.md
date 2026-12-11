@@ -6,6 +6,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.11] - 2026-07-13
+### Changed
+- Recommend remove-dialog-warning
+- Removed message-api library
+
+## [1.4.10] - 2026-04-08
+### Added
+- Bookcases argument to enchantment command
+
+### Changed
+- Default bookcase count for enchantment command to 15
+
+## [1.4.9] - 2026-04-06
+### Fixed
+- `maxMoveDistance` not working when set to `0`
+
+## [1.4.8] - 2026-04-04
+### Changed
+- Apply waiting period config to `/back` command
+
+## [1.4.7] - 2026-03-04
+### Changed
+- Updated Essential-Commands importer to support their v0 and v1 schema.
+
 ## [1.4.6] - 2025-12-01
 ### Added
 - `/whois <target>` command

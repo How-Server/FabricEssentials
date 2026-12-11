@@ -10,20 +10,38 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+
+import java.util.function.UnaryOperator;
 
 @Mixin(SignBlockEntity.class)
 public abstract class SignBlockEntityMixin {
 
+    private static final ScopedValue<Player> EDITING_PLAYER = ScopedValue.newInstance();
+
     @WrapOperation(
-        method = "setMessages",
+        method = "updateSignText",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/level/block/entity/SignBlockEntity;updateText(Ljava/util/function/UnaryOperator;Lnet/minecraft/world/level/block/entity/SignTextSlot;)Z"
+        )
+    )
+    private static boolean bindEditingPlayer(SignBlockEntity sign, UnaryOperator<SignText> update, SignTextSlot slot, Operation<Boolean> original, @Local(argsOnly = true) Player player) {
+        return ScopedValue.where(EDITING_PLAYER, player).call(() -> original.call(sign, update, slot));
+    }
+
+    @WrapOperation(
+        method = "updateMessages",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/network/chat/Component;literal(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;"
         )
     )
-    public MutableComponent signFormatting(String input, Operation<MutableComponent> original, @Local(argsOnly = true) Player player) {
+    private static MutableComponent signFormatting(String input, Operation<MutableComponent> original) {
+        Player player = EDITING_PLAYER.get();
         if (player instanceof ServerPlayer serverPlayer) {
-            MutableComponent formatted = (MutableComponent) StyledInputUtil.parse(input, serverPlayer.createCommandSourceStack(), "style.sign.");
+            MutableComponent formatted = (MutableComponent) StyledInputUtil.parse(input, serverPlayer.createCommandSourceStack(), "style/sign/");
             // This check is required to keep signs editable, which rely on literal text
             if (!formatted.getString().equals(input)) {
                 return formatted;

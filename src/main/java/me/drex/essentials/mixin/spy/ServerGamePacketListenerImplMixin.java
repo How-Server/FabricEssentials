@@ -1,6 +1,6 @@
 package me.drex.essentials.mixin.spy;
 
-import eu.pb4.placeholders.api.PlaceholderContext;
+import eu.pb4.placeholders.api.ServerPlaceholderContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.LastSeenMessages;
 import net.minecraft.network.chat.MutableComponent;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.HashMap;
 
-import static me.drex.message.api.LocalizedMessage.localized;
+import static me.drex.essentials.util.LocalizedMessage.localized;
 
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerImplMixin {
@@ -30,7 +30,7 @@ public abstract class ServerGamePacketListenerImplMixin {
         method = "performUnsignedChatCommand",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/commands/Commands;performCommand(Lcom/mojang/brigadier/ParseResults;Ljava/lang/String;)V"
+            target = "Lnet/minecraft/commands/Commands;performCommand(Lnet/minecraft/commands/CommandSourceStack;Lnet/minecraft/commands/ParseBox$Result;Ljava/lang/String;)V"
         )
     )
     public void onUnsignedCommand(String command, CallbackInfo ci) {
@@ -41,7 +41,7 @@ public abstract class ServerGamePacketListenerImplMixin {
         method = "performSignedChatCommand",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/commands/Commands;performCommand(Lcom/mojang/brigadier/ParseResults;Ljava/lang/String;)V"
+            target = "Lnet/minecraft/commands/Commands;performCommand(Lnet/minecraft/commands/CommandSourceStack;Lnet/minecraft/commands/ParseBox$Result;Ljava/lang/String;)V"
         )
     )
     public void onSignedCommand(ServerboundChatCommandSignedPacket packet, LastSeenMessages lastSeenMessages, CallbackInfo ci) {
@@ -53,11 +53,11 @@ public abstract class ServerGamePacketListenerImplMixin {
         for (String ignoreCommandSpyCommand : ConfigManager.config().ignoreCommandSpyCommands) {
             if (command.startsWith(ignoreCommandSpyCommand)) return;
         }
-        MutableComponent spyMessage = localized("fabric-essentials.commandspy", new HashMap<>(){{
-            put("command", Component.literal(command));
-        }}, PlaceholderContext.of(player));
         for (ServerPlayer player : player.level().getServer().getPlayerList().getPlayers()) {
             if (DataStorage.getPlayerData(player).commandSpy && player != this.player) {
+                MutableComponent spyMessage = localized("fabric-essentials.commandspy", new HashMap<>(){{
+                    put("command", Component.literal(command));
+                }}, player.createCommandSourceStack(), ServerPlaceholderContext.of(this.player));
                 player.sendSystemMessage(spyMessage);
             }
         }

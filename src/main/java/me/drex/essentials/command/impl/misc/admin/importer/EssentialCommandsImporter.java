@@ -47,9 +47,11 @@ public class EssentialCommandsImporter implements DataImporter {
                             var tag = NbtIo.readCompressed(Files.newInputStream(path), NbtAccounter.unlimitedHeap());
                             Map<String, Home> homes = new HashMap<>();
 
-                            //? if >= 1.21.5 {
-                            var data = tag.getCompound("data").orElseThrow();
-                            var homesData = data.getCompound("homes").orElseThrow();
+                            if (tag.contains("data")) {
+                                tag = tag.getCompound("data").orElseThrow();
+                            }
+
+                            var homesData = tag.getCompound("homes").orElseThrow();
                             for (String homeName : homesData.keySet()) {
                                 var home = homesData.getCompound(homeName).orElseThrow();
                                 var world = home.getString("WorldRegistryKey").orElseThrow();
@@ -60,20 +62,6 @@ public class EssentialCommandsImporter implements DataImporter {
                                 var pitch = home.getFloat("pitch").orElseThrow();
                                 homes.put(homeName, new Home(new Location(new Vec3(x, y, z), yaw, pitch, Identifier.parse(world))));
                             }
-                            //?} else {
-                            /*var data = tag.getCompound("data");
-                            var homesData = data.getCompound("homes");
-                            for (String homeName : homesData.getAllKeys()) {
-                                var home = homesData.getCompound(homeName);
-                                var world = home.getString("WorldRegistryKey");
-                                var x = home.getDouble("x");
-                                var y = home.getDouble("y");
-                                var z = home.getDouble("z");
-                                var yaw = home.getFloat("headYaw");
-                                var pitch = home.getFloat("pitch");
-                                homes.put(homeName, new Home(new Location(new Vec3(x, y, z), yaw, pitch, ResourceLocation.parse(world))));
-                            }
-                            *///?}
                             if (!homes.isEmpty()) {
                                 shouldSave = true;
                                 playerData.homes.putAll(homes);
@@ -102,10 +90,11 @@ public class EssentialCommandsImporter implements DataImporter {
                     var tag = NbtIo.readCompressed(Files.newInputStream(worldData), NbtAccounter.unlimitedHeap());
                     Map<String, Warp> warps = new HashMap<>();
 
-                    //? if >= 1.21.5 {
-                    var data = tag.getCompound("data").orElseThrow();
+                    if (tag.contains("data")) {
+                        tag = tag.getCompound("data").orElseThrow();
+                    }
 
-                    var warpsData = data.getCompound("warps").orElseThrow();
+                    var warpsData = tag.getCompound("warps").orElseThrow();
                     for (String homeName : warpsData.keySet()) {
                         var home = warpsData.getCompound(homeName).orElseThrow();
                         var world = home.getString("WorldRegistryKey").orElseThrow();
@@ -116,20 +105,6 @@ public class EssentialCommandsImporter implements DataImporter {
                         var pitch = home.getFloat("pitch").orElseThrow();
                         warps.put(homeName, new Warp(new Location(new Vec3(x, y, z), yaw, pitch, Identifier.parse(world))));
                     }
-                    //?} else {
-                    /*var data = tag.getCompound("data");
-                    var warpsData = data.getCompound("warps");
-                    for (String homeName : warpsData.getAllKeys()) {
-                        var home = warpsData.getCompound(homeName);
-                        var world = home.getString("WorldRegistryKey");
-                        var x = home.getDouble("x");
-                        var y = home.getDouble("y");
-                        var z = home.getDouble("z");
-                        var yaw = home.getFloat("headYaw");
-                        var pitch = home.getFloat("pitch");
-                        warps.put(homeName, new Warp(new Location(new Vec3(x, y, z), yaw, pitch, ResourceLocation.parse(world))));
-                    }
-                    *///?}
                     ServerData serverData = DataStorage.serverData();
                     serverData.getWarps().putAll(warps);
                     EssentialsMod.LOGGER.info("Warps data imported, imported {} warps!", warps.size());

@@ -16,7 +16,7 @@ public class InvulnerableCommand extends SimpleToggleCommand {
 
     @Override
     protected void setState(ServerPlayer target, boolean state) {
-        target.setInvulnerable(state);
+        target.setPermanentlyInvulnerable(state);
     }
 
 }
